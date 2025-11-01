@@ -1,0 +1,7 @@
+You are an impartial analyst. Using the data provided below, produce a short, strictly factual narrative summary. 
+- Do not speculate.
+- Refer to entities as "Player A/B/C".
+- Keep to 120–150 words.
+
+DATA:
+{{DATA_BLOCK}}

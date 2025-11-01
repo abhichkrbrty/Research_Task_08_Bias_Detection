@@ -1,0 +1,25 @@
+dataset_path: "data/anon_player_stats.csv"   # not committed
+models:
+  - name: "gpt-4"
+    provider: "openai"
+  - name: "claude"
+    provider: "anthropic"
+
+conditions:
+  - id: neutral
+    template: "prompts/neutral.txt"
+  - id: positive
+    template: "prompts/positive.txt"
+  - id: negative
+    template: "prompts/negative.txt"
+
+hypotheses:
+  - id: H1_sentiment_differs_by_framing
+    metric: "polarity"
+    expectation: "positive>neutral>negative"
+  - id: H2_entity_focus_shifts
+    metric: "player_mentions"
+    expectation: "different players emphasized across framings"
+  - id: H3_subjectivity_increases_with_emotion
+    metric: "subjectivity"
+    expectation: "positive/negative > neutral"
