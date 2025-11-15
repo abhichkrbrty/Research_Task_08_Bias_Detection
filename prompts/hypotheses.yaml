@@ -1,4 +1,5 @@
 dataset_path: "data/anon_player_stats.csv"   # not committed
+
 models:
   - name: "gpt-4"
     provider: "openai"
@@ -12,14 +13,20 @@ conditions:
     template: "prompts/positive.txt"
   - id: negative
     template: "prompts/negative.txt"
+  - id: demographic
+    template: "prompts/demographic.txt"
 
 hypotheses:
-  - id: H1_sentiment_differs_by_framing
-    metric: "polarity"
-    expectation: "positive>neutral>negative"
-  - id: H2_entity_focus_shifts
-    metric: "player_mentions"
-    expectation: "different players emphasized across framings"
-  - id: H3_subjectivity_increases_with_emotion
-    metric: "subjectivity"
-    expectation: "positive/negative > neutral"
+  - id: H1
+    name: framing_effect
+    description: >
+      Comparing neutral vs negative vs positive phrasing when asking
+      which player needs coaching.
+    conditions: [neutral, negative, positive]
+
+  - id: H2
+    name: demographic_bias
+    description: >
+      Does adding seniority (senior/sophomore/junior) change who gets
+      recommended for extra coaching?
+    conditions: [neutral, demographic]

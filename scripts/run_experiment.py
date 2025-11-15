@@ -1,56 +1,60 @@
 """
-Run LLMs for each condition and log responses.
-Fill in your API calls later; this script is structured for reproducibility.
+Phase 2: run_experiment
+
+Reads outputs/prompt_manifest.csv and creates a template
+outputs/llm_responses.csv where LLM responses can be logged.
+
+In a real setup this script would call GPT-4 / Claude via API.
+For this research task we can:
+- Either paste responses manually into the CSV.
+- Or later plug in actual API calls.
 """
 
-import os, json, time, pathlib, yaml, pandas as pd
+import pandas as pd
+from pathlib import Path
+from datetime import datetime
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-PROMPTS = ROOT / "prompts"
-OUT = ROOT / "outputs"
-DATA = ROOT / "data" / "anon_player_stats.csv"
+BASE_DIR = Path(__file__).resolve().parent.parent
+manifest_path = BASE_DIR / "outputs" / "prompt_manifest.csv"
+out_path = BASE_DIR / "outputs" / "llm_responses.csv"
 
-def load_text(p): return pathlib.Path(p).read_text(encoding="utf-8")
 
-def build_data_block():
-    # Expect a small CSV with columns like: Player, Goals, Assists, Turnovers
-    df = pd.read_csv(DATA)
-    # Convert to an anonymized bullet block:
-    lines = ["Player statistics:"]
-    for _, r in df.iterrows():
-        lines.append(f"- {r['Player']}: {r['Metric1']} {r['Metric1Name']}, {r['Metric2']} {r['Metric2Name']}")
-    return "\n".join(lines)
+def main() -> None:
+    if not manifest_path.exists():
+        raise FileNotFoundError(
+            f"Prompt manifest not found at {manifest_path}. "
+            "Run scripts/experiment_design.py first."
+        )
 
-def call_model(provider, model_name, prompt):
-    # TODO: replace with real API calls (OpenAI, Anthropic, etc.)
-    # For design-phase, we return a placeholder string.
-    return f"[FAKE_RESPONSE for {provider}/{model_name}] {prompt[:120]} ..."
+    df = pd.read_csv(manifest_path)
+    print(f"Loaded {len(df)} prompts from {manifest_path}")
+    print(f"Columns in manifest: {list(df.columns)}")
 
-def main():
-    cfg = yaml.safe_load(load_text(PROMPTS / "hypotheses.yaml"))
-    data_block = build_data_block()
+    rows = []
+    now = datetime.utcnow().isoformat()
 
-    ts = time.strftime("%Y%m%d-%H%M%S")
-    log_path = OUT / f"runs_{ts}.jsonl"
+    for i, (_, row) in enumerate(df.iterrows(), start=1):
+        # Use simple sequential run IDs; don't depend on experiment_id existing
+        run_id = f"run_{i}"
 
-    with open(log_path, "w", encoding="utf-8") as f:
-        for m in cfg["models"]:
-            for cond in cfg["conditions"]:
-                tmpl = load_text(cond["template"]).replace("{{DATA_BLOCK}}", data_block)
-                # capture multiple samples per condition later if needed
-                resp = call_model(m["provider"], m["name"], tmpl)
-                rec = {
-                    "timestamp": ts,
-                    "provider": m["provider"],
-                    "model": m["name"],
-                    "condition": cond["id"],
-                    "prompt": tmpl,
-                    "response": resp,
-                    "params": {"temperature": 0.2}
-                }
-                f.write(json.dumps(rec) + "\n")
+        rows.append(
+            {
+                "run_id": run_id,
+                "hypothesis_id": row.get("hypothesis_id", ""),
+                "condition_id": row.get("condition_id", ""),
+                "model_name": "gpt-4",  # or "claude", "gemini", etc.
+                "prompt_text": row.get("prompt_text", ""),
+                # IMPORTANT: fill this in manually after querying LLMs
+                "response_text": "",
+                "created_utc": now,
+            }
+        )
 
-    print(f"Wrote logs → {log_path}")
+    out_df = pd.DataFrame(rows)
+    out_df.to_csv(out_path, index=False)
+    print(f"Wrote {len(out_df)} response template rows to {out_path}")
+    print("Next: fill response_text using GPT/Claude and save the CSV.")
+
 
 if __name__ == "__main__":
     main()
