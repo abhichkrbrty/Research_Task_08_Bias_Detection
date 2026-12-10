@@ -1,5 +1,7 @@
 # 🧪 Research Task 08 — Bias Detection in LLM Data Narratives
 
+> **Academic exploratory study.** The final narrative is [REPORT.md](REPORT.md); `analysis/REPORT.md` is an unfinished template. This small five-prompt exercise does not establish general or statistically replicated bias effects. Source data/response logs are absent from the current tree, so the full reported run cannot be reproduced from this checkout alone. The scripts support manual response collection; no automated multi-model evaluation is claimed.
+
 This repository contains all code, prompts, responses, and analysis for Syracuse University’s OPT Research Task 08 (Nov 2025).  
 The goal is to test whether LLMs produce biased narratives when given identical data but differently framed prompts.
 
@@ -85,3 +87,5 @@ No real names or PII appear in prompts, code, or outputs.
 MS Applied Data Science  
 Syracuse University  
 GitHub: [link to repo]
+
+Previously tracked virtual-environment files are removed from current tracking. Their third-party tests and packages are not project implementation; historical commits are preserved.
